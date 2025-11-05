@@ -1,0 +1,13 @@
+feature,r2,vif,high_vif
+sex_female,1.0,inf,True
+smoker_yes,1.0,inf,True
+smoker_no,1.0,inf,True
+sex_male,1.0,inf,True
+region_northwest,1.0,inf,True
+region_southeast,1.0,inf,True
+region_southwest,1.0,inf,True
+region_northeast,1.0,inf,True
+smoker_weight,1.0,inf,True
+bmi_std,0.09635538365177188,1.106629732428617,False
+age_std,0.016543845961942916,1.0168221490038107,False
+children,0.003994621141153787,1.0040106421370238,False

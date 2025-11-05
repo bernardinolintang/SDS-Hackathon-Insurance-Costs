@@ -1,0 +1,39 @@
+{
+  "standardization": {
+    "age": {
+      "mean": 39.20702541106129,
+      "std": 14.049960379216154
+    },
+    "bmi": {
+      "mean": 30.66339686098655,
+      "std": 6.098186911679014
+    }
+  },
+  "log_transform": {
+    "column": "charges",
+    "method": "log1p"
+  },
+  "class_weights": {
+    "smoker": {
+      "no": 0.6287593984962406,
+      "yes": 2.4416058394160585
+    }
+  },
+  "one_hot_columns": [
+    "sex_female",
+    "sex_male",
+    "smoker_no",
+    "smoker_yes",
+    "region_northeast",
+    "region_northwest",
+    "region_southeast",
+    "region_southwest",
+    "smoker_weight"
+  ],
+  "generated_columns": [
+    "age_std",
+    "bmi_std",
+    "log_charges",
+    "smoker_weight"
+  ]
+}

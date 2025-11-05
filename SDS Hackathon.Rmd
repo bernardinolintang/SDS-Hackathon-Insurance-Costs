@@ -1,0 +1,184 @@
+---
+title: "SDS Hackathon"
+output: html_document
+date: "2025-10-21"
+---
+
+```{r}
+insurance <- read.csv("C:\\Users\\linta\\Documents\\NUS\\SDS Hackathon\\insurance.csv",sep= ",", header=TRUE)
+attach(insurance)
+#make them categorical
+insurance$sex = as.factor(insurance$sex)
+insurance$smoker = as.factor(insurance$smoker)
+insurance$region = as.factor(insurance$region)
+head(insurance)
+
+summary(insurance)
+```
+
+```{r}
+model1 <- lm(charges ~ age + sex + bmi + children + smoker + region, data = insurance)
+model1
+summary(model1)
+anova(model1)
+```
+
+```{r}
+library(lm.beta)
+lm.beta(model1)
+```
+
+```{r}
+
+model1 <- lm(charges ~ age + sex + bmi + children + smoker + region, data = insurance)
+hist(age)
+hist(bmi)
+hist(children)
+```
+
+```{r}
+insurance$sex = as.factor(insurance$sex)
+insurance$smoker = as.factor(insurance$smoker)
+insurance$region = as.factor(insurance$region)
+```
+
+```{r}
+#Forward Selection
+#charges ~ age + sex + bmi + children + smoker + region
+# 0) Build one clean data frame with **all** variables used
+df <- insurance[, c("charges","age","sex","bmi",
+              "children","smoker","region")]
+df <- na.omit(df)
+
+# 1) Null and full models share the SAME response and DATA
+m_null <- lm(charges ~ 1, data = df)
+m_full <- lm(charges ~ age + sex + bmi + children + smoker + region, data = df)
+
+# 2) Forward stepwise with proper scope
+fw <- step(m_null,
+           scope = list(lower = formula(m_null), upper = formula(m_full)),
+           direction = "forward",
+           trace = 1)
+#we need find the threshold also
+summary(fw)
+fw$anova
+
+#we didnt log charges so AIC is positive
+```
+
+
+
+```{r}
+model2 <- lm(log(charges) ~ age + sex + bmi + children + smoker + region + smoker * bmi + smoker * age, data = insurance)
+model2
+summary(model2)
+anova(model2)
+```
+
+```{r}
+install.packages("car")   # Companion to Applied Regression
+library(car)
+vif_values <- vif(model2)
+vif_values
+
+
+null_model <- lm(log(charges) ~ 1, data = insurance)  # baseline with intercept
+full_model <- model2  # full model defined above
+
+# Forward selection
+forward_model <- step(null_model,
+                      scope = list(lower = null_model, upper = full_model),
+                      direction = "forward",
+                      trace = TRUE)
+
+```
+
+```{r}
+backward_model <- step(full_model, direction = "backward", trace = TRUE)
+
+
+```
+
+```{r}
+stepwise_model <- step(null_model,
+                       scope = list(lower = null_model, upper = full_model),
+                       direction = "both",
+                       trace = TRUE)
+
+```
+
+```{r}
+AIC(forward_model, backward_model, stepwise_model)
+
+summary(forward_model)
+anova(forward_model)
+
+```
+
+```{r}
+# Load data and packages
+library(MASS)   # stepAIC is from MASS package
+
+# Fit the null model (intercept only)
+null_model <- lm(log(charges) ~ 1, data = insurance)
+
+# Fit the full model with all candidate predictors
+full_model <- lm(log(charges) ~ age + sex + bmi + children + smoker + region +
+                   smoker * bmi + smoker * age, data = insurance)
+
+# Perform Forward Selection based on AIC
+forward_model <- step(null_model,
+                      scope = list(lower = null_model, upper = full_model),
+                      direction = "forward",
+                      trace = TRUE)
+
+# View summary of the selected model
+summary(forward_model)
+
+# Extract and view the AIC progression table
+# (Shows stepwise drop in AIC as variables are added)
+stepAIC_table <- as.data.frame(forward_model$anova)
+stepAIC_table
+
+```
+
+```{r}
+# Load required package
+library(MASS)
+
+# Full model (already fitted)
+full_model <- lm(log(charges) ~ age + sex + bmi + children + smoker + region +
+                   smoker * bmi + smoker * age, data = insurance)
+
+# Perform backward elimination
+backward_model <- step(full_model,
+                       direction = "backward",
+                       trace = TRUE)
+
+# View the resulting stepwise elimination table
+backward_table <- as.data.frame(backward_model$anova)
+backward_table
+
+```
+```{r}
+# Load libraries
+library(MASS)
+
+# Fit null model (intercept only)
+null_model <- lm(log(charges) ~ 1, data = insurance)
+
+# Fit single-variable models
+m_age      <- lm(log(charges) ~ age, data = insurance)
+m_bmi      <- lm(log(charges) ~ bmi, data = insurance)
+m_children <- lm(log(charges) ~ children, data = insurance)
+m_sex      <- lm(log(charges) ~ sex, data = insurance)
+m_region   <- lm(log(charges) ~ region, data = insurance)
+m_smoker   <- lm(log(charges) ~ smoker, data = insurance)
+m_smokerage <- lm(log(charges) ~ smoker * age, data = insurance)
+m_smokerbmi <- lm(log(charges) ~ smoker * bmi, data = insurance)
+
+# Compare AICs
+AIC(null_model, m_age, m_bmi, m_children, m_sex, m_region, m_smoker, m_smokerbmi, m_smokerage)
+
+```
+

@@ -1,0 +1,2 @@
+target,mae_model_space,rmse_model_space,medae_model_space,mape_model_space,r2_model_space,mae_original_scale,medae_original_scale,rmse_original_scale,mape_original_scale,r2_original_scale
+log_charges,0.18586087141758234,0.3728831373901589,0.08025985793630586,0.020447651263814804,0.8453119686242578,2061.9445569227514,656.8652330526934,4416.936818921805,0.17731645598224186,0.8743350063161008
